@@ -49,18 +49,13 @@ jobs:
             "$SDKMANAGER" "platforms;android-37" "build-tools;36.0.0"
           fi
 
-          # Falls ein Gradle/AGP-Aufruf den kurzen Pfadnamen android-37 erwartet
-          if [ -d "$SDK_DIR/platforms/android-37.0" ] && [ ! -e "$SDK_DIR/platforms/android-37" ]; then
-            ln -s "$SDK_DIR/platforms/android-37.0" "$SDK_DIR/platforms/android-37"
-          fi
-
           echo "Installierte Android Platforms:"
           ls -la "$SDK_DIR/platforms"
           echo "Installierte Build-Tools:"
           ls -la "$SDK_DIR/build-tools"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Prepare debug signing keystore
         env:

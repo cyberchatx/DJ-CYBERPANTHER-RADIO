@@ -16,9 +16,9 @@ Die Workflow-Konfiguration liegt an zwei Stellen im Repository:
 
 Danach steht die gebaute APK unter **Releases (`latest`)** sowie auf deiner **GitHub-Pages-HTML-Seite** (`docs/index.html`) zum Direktdownload bereit.
 
-### Wichtige Korrekturen im Workflow (v2)
-- Installiert **`platforms;android-37.0`** und **`build-tools;37.0.0`** (plus `android-37`-Symlink) statt des fehlenden `platforms;android-37`.
-- Nutzt **`android-actions/setup-android@v4`** (Node 24 / aktuelle `cmdline-tools`).
+### Wichtige Korrekturen im Workflow (v3)
+- Installiert **`platforms;android-37.0`** und **`build-tools;37.0.0`** (ohne doppelten Symlink, passend zu AGP 9.1.1).
+- Nutzt **`android-actions/setup-android@v4`** (Node 24 / aktuelle `cmdline-tools`) und **`gradle/actions/setup-gradle@v6`** (empfohlen für Gradle 9.3.1).
 - Verifiziert den Debug-Keystore automatisch per `keytool` und generiert bei Bedarf einen gültigen Fallback-Keystore.
 - Begrenzt Gradle-Speicher für CI-Runner (`-Xmx3g`) und gibt bei Fehlern `--stacktrace` aus.
 - Schreibt Release-Notes sicher über Umgebungsvariablen in `/tmp/release-notes.md` und aktualisiert das `latest`-Release ohne Tag-Konflikt.
