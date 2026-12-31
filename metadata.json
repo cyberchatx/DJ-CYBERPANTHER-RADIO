@@ -1,0 +1,6 @@
+{
+  "name": "DJ Cyberpanther Radio",
+  "description": "Werbefreies Webradio für DJ Cyberpanther mit saisonaler Musikplanung, TomTom Schweiz-Verkehrsnachrichten, KI-Moderator und Admin-Bereich.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090B1A" />
+  <meta name="description" content="Offizielle Android APK-Downloadseite von DJ CYBERPANTHER RADIO — 100% werbefreies 24/7 Synchronradio mit Live-Schweiz-Verkehr und KI-Moderator." />
+  <title>DJ CYBERPANTHER RADIO — Android APK Download</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <style>
+    :root {
+      --bg-deep: #070914;
+      --bg-card: rgba(16, 21, 44, 0.78);
+      --bg-card-strong: rgba(20, 26, 54, 0.92);
+      --border-subtle: rgba(124, 152, 255, 0.18);
+      --cyan: #00e5ff;
+      --cyan-soft: rgba(0, 229, 255, 0.14);
+      --magenta: #ff2ea6;
+      --magenta-soft: rgba(255, 46, 166, 0.14);
+      --emerald: #34d399;
+      --text-main: #f4f7ff;
+      --text-muted: #9aa7c7;
+      --text-dim: #6e7da3;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --shadow-glow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 60px rgba(0, 229, 255, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 18%, rgba(255, 46, 166, 0.16), transparent 44%),
+        radial-gradient(circle at 50% 95%, rgba(61, 90, 254, 0.14), transparent 48%),
+        var(--bg-deep);
+      line-height: 1.55;
+      padding: 24px 16px 56px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 40px 28px 34px;
+      box-shadow: var(--shadow-glow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      text-align: center;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--magenta), var(--cyan));
+      opacity: 0.9;
+    }
+
+    .status-row {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+    }
+
+    .pill-live {
+      background: var(--magenta-soft);
+      border-color: rgba(255, 46, 166, 0.45);
+      color: #ff8cd0;
+    }
+
+    .pill-cyan {
+      background: var(--cyan-soft);
+      border-color: rgba(0, 229, 255, 0.4);
+      color: #82f3ff;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--magenta);
+      box-shadow: 0 0 12px var(--magenta);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    .logo-wrap {
+      position: relative;
+      width: 136px;
+      height: 136px;
+      margin: 0 auto 22px;
+      border-radius: 30px;
+      padding: 4px;
+      background: linear-gradient(135deg, var(--cyan), var(--magenta));
+      box-shadow: 0 0 42px rgba(0, 229, 255, 0.28), 0 0 42px rgba(255, 46, 166, 0.18);
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 26px;
+      display: block;
+      background: #090b1a;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 5vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+      margin-bottom: 10px;
+      background: linear-gradient(95deg, #ffffff 10%, #8bf4ff 55%, #ff9ad5 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      max-width: 600px;
+      margin: 0 auto 28px;
+      font-size: 1.02rem;
+      color: var(--text-muted);
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 52px;
+      padding: 13px 26px;
+      border-radius: var(--radius-pill);
+      font-size: 0.98rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--cyan);
+      outline-offset: 3px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), #38bdf8 55%, #818cf8);
+      color: #060916;
+      box-shadow: 0 10px 30px rgba(0, 229, 255, 0.28);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(0, 229, 255, 0.42);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(0, 229, 255, 0.42);
+    }
+
+    .btn-disabled {
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .status-banner {
+      max-width: 620px;
+      margin: 0 auto 22px;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px dashed rgba(154, 167, 199, 0.28);
+    }
+
+    .status-banner.ready {
+      border-style: solid;
+      border-color: rgba(52, 211, 153, 0.36);
+      background: rgba(52, 211, 153, 0.09);
+      color: #b7f5dc;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .meta-item {
+      background: var(--bg-card-strong);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      text-align: left;
+    }
+
+    .meta-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      word-break: break-all;
+    }
+
+    .checksum-box {
+      max-width: 720px;
+      margin: 12px auto 0;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(7, 9, 20, 0.7);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .checksum-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      background: var(--cyan-soft);
+      color: #9ff6ff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(0, 229, 255, 0.24);
+    }
+
+    .section {
+      margin-top: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .section h2 {
+      font-size: 1.24rem;
+      font-weight: 750;
+      margin-bottom: 16px;
+      color: #ffffff;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .feature-card {
+      background: var(--bg-card-strong);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .feature-icon {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    .feature-card h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .feature-card p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .steps {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+
+    .steps li {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: var(--bg-card-strong);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--magenta));
+      color: #070914;
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .steps strong {
+      display: block;
+      font-size: 0.94rem;
+      margin-bottom: 2px;
+    }
+
+    .steps span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    footer a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 560px) {
+      .hero-card {
+        padding: 28px 18px 26px;
+      }
+
+      .section {
+        padding: 22px 16px;
+      }
+
+      .cta-group .btn {
+        width: 100%;
+      }
+
+      .checksum-box {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero-card" aria-labelledby="app-title">
+      <div class="status-row">
+        <span class="pill pill-live"><span class="dot" aria-hidden="true"></span>ON AIR • 24/7 SYNC</span>
+        <span class="pill pill-cyan">100% WERBEFREI</span>
+        <span class="pill">ANDROID 7.0+</span>
+      </div>
+
+      <div class="logo-wrap">
+        <img src="logo.png" alt="DJ Cyberpanther Radio Logo" width="136" height="136" />
+      </div>
+
+      <h1 id="app-title">DJ CYBERPANTHER RADIO</h1>
+      <p class="subtitle">
+        Dein persönlicher Musiksender ohne Werbung — mit 24/7-Synchronplayer für alle Hörer,
+        Live-Verkehrsnachrichten für die Schweiz und KI-Moderator.
+      </p>
+
+      <div class="cta-group">
+        <a id="download-btn" class="btn btn-primary btn-disabled" href="#" download rel="noopener noreferrer" aria-label="Android APK herunterladen">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 20h14" />
+          </svg>
+          <span id="download-label">APK wird geladen …</span>
+        </a>
+        <a id="release-btn" class="btn btn-secondary" href="https://github.com" target="_blank" rel="noopener noreferrer" style="display: none;">
+          GitHub Release öffnen
+        </a>
+      </div>
+
+      <div id="status-banner" class="status-banner" role="status">
+        Prüfe den aktuellen GitHub-APK-Build …
+      </div>
+
+      <div class="meta-grid" aria-label="Build-Details">
+        <div class="meta-item">
+          <span class="meta-label">Version</span>
+          <span id="meta-version" class="meta-value">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Dateigröße</span>
+          <span id="meta-size" class="meta-value">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Letzter Build</span>
+          <span id="meta-date" class="meta-value">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Commit</span>
+          <span id="meta-commit" class="meta-value">—</span>
+        </div>
+      </div>
+
+      <div id="checksum-box" class="checksum-box" style="display: none;">
+        <span id="checksum-text" class="checksum-text">SHA-256: —</span>
+        <button id="copy-sha-btn" class="copy-btn" type="button">SHA-256 kopieren</button>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="features-heading">
+      <h2 id="features-heading">Highlights in der App</h2>
+      <div class="features-grid">
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">⚡</span>
+          <h3>24/7 Synchronplayer</h3>
+          <p>Alle Hörer starten automatisch auf demselben Track und derselben Sekunde (UTC-Sync) — oder hören auf Wunsch im Privatmodus.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">🇨🇭</span>
+          <h3>Live-Verkehr Schweiz</h3>
+          <p>Aktuelle Schweizer Staus und Meldungen über die TomTom Traffic API v5 direkt im Verkehrs-Tab und als Ansage.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">🎙️</span>
+          <h3>KI-Radio-Moderator</h3>
+          <p>Moderiert Tracks und Verkehrsmeldungen mit natürlicher deutscher Sprachausgabe und automatischem Musik-Ducking.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">🎄</span>
+          <h3>Clevere Saison-Rotation</h3>
+          <p>Weihnachtslieder laufen nur vom 01.–31.12. Der „New Year mix“ ertönt ausschließlich am 31.12. (max. 4× täglich).</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="install-heading">
+      <h2 id="install-heading">Installation auf Android (in 3 Schritten)</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-num">1</span>
+          <div>
+            <strong>APK herunterladen</strong>
+            <span>Tippe oben auf „APK herunterladen“, um <code>dj-cyberpanther-radio.apk</code> auf dein Android-Gerät zu laden.</span>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div>
+            <strong>Installation erlauben</strong>
+            <span>Öffne die heruntergeladene Datei und erlaube bei Bedarf deinem Browser die Installation aus unbekannten Quellen.</span>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div>
+            <strong>Starten &amp; mithören</strong>
+            <span>App öffnen — du wirst sofort live in den laufenden Sender eingeklinkt, ganz ohne Anmeldung oder Werbung.</span>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <footer>
+      <p>
+        DJ CYBERPANTHER RADIO • Paket: <code>com.aistudio.cyberpantherradio.vkbxqm</code>
+        <span id="repo-link-wrap" style="display: none;"> • <a id="repo-link" href="#" target="_blank" rel="noopener noreferrer">Quellcode auf GitHub</a></span>
+        <span id="actions-link-wrap" style="display: none;"> • <a id="actions-link" href="#" target="_blank" rel="noopener noreferrer">Build-Protokoll</a></span>
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const downloadBtn = document.getElementById("download-btn");
+      const downloadLabel = document.getElementById("download-label");
+      const releaseBtn = document.getElementById("release-btn");
+      const statusBanner = document.getElementById("status-banner");
+      const metaVersion = document.getElementById("meta-version");
+      const metaSize = document.getElementById("meta-size");
+      const metaDate = document.getElementById("meta-date");
+      const metaCommit = document.getElementById("meta-commit");
+      const checksumBox = document.getElementById("checksum-box");
+      const checksumText = document.getElementById("checksum-text");
+      const copyShaBtn = document.getElementById("copy-sha-btn");
+      const repoLinkWrap = document.getElementById("repo-link-wrap");
+      const repoLink = document.getElementById("repo-link");
+      const actionsLinkWrap = document.getElementById("actions-link-wrap");
+      const actionsLink = document.getElementById("actions-link");
+
+      function isSafeHttpsUrl(value) {
+        if (typeof value !== "string") return false;
+        try {
+          const parsed = new URL(value);
+          return parsed.protocol === "https:";
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function inferGitHubRepoFromHost() {
+        const host = window.location.hostname || "";
+        const match = host.match(/^([a-z0-9-]+)\.github\.io$/i);
+        if (!match) return null;
+        const owner = match[1];
+        const parts = window.location.pathname.split("/").filter(Boolean);
+        if (!parts.length) return null;
+        return "https://github.com/" + owner + "/" + parts[0];
+      }
+
+      function formatDate(iso) {
+        if (!iso) return "—";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return iso;
+        return new Intl.DateTimeFormat("de-CH", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        }).format(d);
+      }
+
+      function showFallbackState() {
+        const guessedRepo = inferGitHubRepoFromHost();
+        if (guessedRepo && isSafeHttpsUrl(guessedRepo)) {
+          const releaseUrl = guessedRepo + "/releases/tag/latest";
+          const downloadUrl = guessedRepo + "/releases/download/latest/dj-cyberpanther-radio.apk";
+          downloadBtn.href = downloadUrl;
+          downloadBtn.classList.remove("btn-disabled");
+          downloadLabel.textContent = "APK herunterladen (Latest)";
+          releaseBtn.href = releaseUrl;
+          releaseBtn.style.display = "inline-flex";
+          repoLink.href = guessedRepo;
+          repoLinkWrap.style.display = "inline";
+          statusBanner.textContent = "Direktlink auf das neueste GitHub Release ist aktiv. Build-Details erscheinen nach dem ersten GitHub Actions Durchlauf.";
+        } else {
+          downloadLabel.textContent = "APK nach GitHub-Build verfügbar";
+          statusBanner.textContent = "Noch kein build-info.json gefunden. Sobald das Projekt zu GitHub gepusht und GitHub Actions ausgeführt wurde, steht die APK hier zum Direktdownload bereit.";
+        }
+      }
+
+      fetch("build-info.json", { cache: "no-store" })
+        .then(function (res) {
+          if (!res.ok) throw new Error("build-info.json not found");
+          return res.json();
+        })
+        .then(function (info) {
+          if (!info || !isSafeHttpsUrl(info.downloadUrl)) {
+            showFallbackState();
+            return;
+          }
+
+          downloadBtn.href = info.downloadUrl;
+          downloadBtn.classList.remove("btn-disabled");
+          downloadLabel.textContent = info.fileSizeMb
+            ? "APK herunterladen (" + String(info.fileSizeMb) + " MB)"
+            : "APK herunterladen";
+
+          if (isSafeHttpsUrl(info.releaseUrl)) {
+            releaseBtn.href = info.releaseUrl;
+            releaseBtn.style.display = "inline-flex";
+          }
+
+          if (isSafeHttpsUrl(info.repoUrl)) {
+            repoLink.href = info.repoUrl;
+            repoLinkWrap.style.display = "inline";
+          }
+
+          if (isSafeHttpsUrl(info.actionsUrl)) {
+            actionsLink.href = info.actionsUrl;
+            actionsLinkWrap.style.display = "inline";
+          }
+
+          metaVersion.textContent =
+            info.versionName && info.versionCode
+              ? "v" + String(info.versionName) + " (" + String(info.versionCode) + ")"
+              : String(info.versionName || "—");
+          metaSize.textContent = info.fileSizeMb ? String(info.fileSizeMb) + " MB" : "—";
+          metaDate.textContent = formatDate(info.builtAt);
+          metaCommit.textContent = info.commitSha ? String(info.commitSha) : "—";
+
+          if (typeof info.sha256 === "string" && info.sha256.length >= 16) {
+            const shaValue = info.sha256;
+            checksumText.textContent = "SHA-256: " + shaValue;
+            checksumBox.style.display = "flex";
+            copyShaBtn.addEventListener("click", function () {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(shaValue).then(function () {
+                  copyShaBtn.textContent = "Kopiert!";
+                  setTimeout(function () {
+                    copyShaBtn.textContent = "SHA-256 kopieren";
+                  }, 1800);
+                });
+              }
+            });
+          }
+
+          statusBanner.classList.add("ready");
+          statusBanner.textContent = "Aktueller GitHub-Build bereit zum Download (veröffentlicht über GitHub Releases).";
+        })
+        .catch(showFallbackState);
+    })();
+  </script>
+</body>
+</html>

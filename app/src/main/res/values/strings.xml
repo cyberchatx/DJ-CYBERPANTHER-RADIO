@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">DJ Cyberpanther Radio</string>
+    <string name="tab_radio">Radio</string>
+    <string name="tab_traffic">Verkehr</string>
+    <string name="tab_moderator">KI-DJ</string>
+    <string name="tab_admin">Admin</string>
+    <string name="badge_on_air">ON AIR</string>
+    <string name="badge_ad_free">100% WERBEFREI</string>
+    <string name="logo_content_description">DJ Cyberpanther Radio Logo</string>
+</resources>

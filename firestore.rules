@@ -1,0 +1,141 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isStationAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email != null &&
+        request.auth.token.email.lower() == 'kbdjcyberpanther@gmail.com';
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStationConfig(data) {
+      return data.stationName is string && data.stationName.size() >= 1 && data.stationName.size() <= 60 &&
+        (!('tagline' in data) || (data.tagline is string && data.tagline.size() <= 120)) &&
+        (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 500)) &&
+        data.moderatorStyle in ['ENERGETIC', 'CHILL_NIGHT', 'SWISS_VIBE'] &&
+        data.autoTrafficEnabled is bool &&
+        data.trafficIntervalMinutes is int && data.trafficIntervalMinutes >= 10 && data.trafficIntervalMinutes <= 120 &&
+        data.autoModerationEnabled is bool &&
+        data.newYearMaxDailyPlays is int && data.newYearMaxDailyPlays >= 1 && data.newYearMaxDailyPlays <= 10 &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRadioTrack(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.artist is string && data.artist.size() >= 1 && data.artist.size() <= 80 &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 140 &&
+        (!('audioUrl' in data) || (data.audioUrl is string && data.audioUrl.size() <= 500)) &&
+        data.category in ['REGULAR', 'CHRISTMAS', 'NEW_YEAR_EXCLUSIVE'] &&
+        data.maxDailyPlays is int && data.maxDailyPlays >= 0 && data.maxDailyPlays <= 20 &&
+        data.enabled is bool &&
+        data.uploadedBy is string && data.uploadedBy.size() >= 1 && data.uploadedBy.size() <= 128 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPlayCounter(data) {
+      return data.trackId is string && isValidId(data.trackId) &&
+        data.dateKey is string && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.playCount is int && data.playCount >= 0 && data.playCount <= 20 &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLiveBroadcast(data) {
+      return data.trackId is string && isValidId(data.trackId) &&
+        data.startedAtMs is int && data.startedAtMs > 0 &&
+        data.durationMs is int && data.durationMs >= 1000 && data.durationMs <= 14400000 &&
+        data.sequence is int && data.sequence >= 0 &&
+        data.dateKey is string && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.mode in ['AUTO_SYNC', 'ADMIN_OVERRIDE'] &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /stations/{stationId} {
+      allow get: if isValidId(stationId);
+      allow list: if isStationAdmin();
+      allow create: if isStationAdmin() &&
+        isValidId(stationId) &&
+        incoming().keys().hasAll(['stationName', 'moderatorStyle', 'autoTrafficEnabled', 'trafficIntervalMinutes', 'autoModerationEnabled', 'newYearMaxDailyPlays', 'updatedBy', 'updatedAt']) &&
+        incoming().keys().hasOnly(['stationName', 'tagline', 'logoUrl', 'moderatorStyle', 'autoTrafficEnabled', 'trafficIntervalMinutes', 'autoModerationEnabled', 'newYearMaxDailyPlays', 'updatedBy', 'updatedAt']) &&
+        isValidStationConfig(incoming());
+      allow update: if isStationAdmin() &&
+        isValidId(stationId) &&
+        isValidStationConfig(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['stationName', 'tagline', 'logoUrl', 'moderatorStyle', 'autoTrafficEnabled', 'trafficIntervalMinutes', 'autoModerationEnabled', 'newYearMaxDailyPlays', 'updatedBy', 'updatedAt']);
+      allow delete: if false;
+
+      match /tracks/{trackId} {
+        allow get: if isValidId(stationId) && isValidId(trackId);
+        allow list: if isValidId(stationId) && (isStationAdmin() || resource.data.enabled == true);
+        allow create: if isStationAdmin() &&
+          isValidId(stationId) && isValidId(trackId) &&
+          incoming().uploadedBy == request.auth.uid &&
+          incoming().keys().hasAll(['title', 'artist', 'fileName', 'category', 'maxDailyPlays', 'enabled', 'uploadedBy', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['title', 'artist', 'fileName', 'audioUrl', 'category', 'maxDailyPlays', 'enabled', 'uploadedBy', 'createdAt', 'updatedAt']) &&
+          isValidRadioTrack(incoming());
+        allow update: if isStationAdmin() &&
+          isValidId(stationId) && isValidId(trackId) &&
+          isValidRadioTrack(incoming()) &&
+          incoming().uploadedBy == existing().uploadedBy &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'artist', 'fileName', 'audioUrl', 'category', 'maxDailyPlays', 'enabled', 'updatedAt']);
+        allow delete: if isStationAdmin() && isValidId(stationId) && isValidId(trackId);
+      }
+
+      match /daily_plays/{playDocId} {
+        allow get: if isValidId(stationId) && isValidId(playDocId);
+        allow list: if isStationAdmin();
+        allow create: if isStationAdmin() &&
+          isValidId(stationId) && isValidId(playDocId) &&
+          incoming().keys().hasAll(['trackId', 'dateKey', 'playCount', 'updatedAt']) &&
+          incoming().keys().hasOnly(['trackId', 'dateKey', 'playCount', 'updatedAt']) &&
+          isValidPlayCounter(incoming());
+        allow update: if isStationAdmin() &&
+          isValidId(stationId) && isValidId(playDocId) &&
+          isValidPlayCounter(incoming()) &&
+          incoming().trackId == existing().trackId &&
+          incoming().dateKey == existing().dateKey &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['playCount', 'updatedAt']);
+        allow delete: if isStationAdmin() && isValidId(stationId) && isValidId(playDocId);
+      }
+
+      match /broadcast/{broadcastId} {
+        allow get: if isValidId(stationId) && isValidId(broadcastId);
+        allow list: if isStationAdmin();
+        allow create: if isStationAdmin() &&
+          isValidId(stationId) && isValidId(broadcastId) &&
+          incoming().keys().hasAll(['trackId', 'startedAtMs', 'durationMs', 'sequence', 'dateKey', 'mode', 'updatedBy', 'updatedAt']) &&
+          incoming().keys().hasOnly(['trackId', 'startedAtMs', 'durationMs', 'sequence', 'dateKey', 'mode', 'updatedBy', 'updatedAt']) &&
+          isValidLiveBroadcast(incoming());
+        allow update: if isStationAdmin() &&
+          isValidId(stationId) && isValidId(broadcastId) &&
+          isValidLiveBroadcast(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['trackId', 'startedAtMs', 'durationMs', 'sequence', 'dateKey', 'mode', 'updatedBy', 'updatedAt']);
+        allow delete: if isStationAdmin() && isValidId(stationId) && isValidId(broadcastId);
+      }
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "entities": {
+    "StationConfig": {
+      "title": "StationConfig",
+      "description": "Globale Sende-Konfiguration von DJ Cyberpanther Radio.",
+      "type": "object",
+      "properties": {
+        "stationName": { "type": "string", "description": "Sendername (1..60 Zeichen)." },
+        "tagline": { "type": "string", "description": "Sender-Slogan (0..120 Zeichen)." },
+        "logoUrl": { "type": "string", "description": "Optionale URL oder lokaler URI zum Sender-Logo." },
+        "moderatorStyle": { "type": "string", "enum": ["ENERGETIC", "CHILL_NIGHT", "SWISS_VIBE"], "description": "Stil des KI-Moderators." },
+        "autoTrafficEnabled": { "type": "boolean", "description": "Automatische Verkehrs-Hinweise aktiv." },
+        "trafficIntervalMinutes": { "type": "integer", "description": "Intervall für Verkehrsnachrichten (10..120 Minuten)." },
+        "autoModerationEnabled": { "type": "boolean", "description": "Automatische Ansagen zwischen Songs." },
+        "newYearMaxDailyPlays": { "type": "integer", "description": "Maximale Abspielungen pro Tag für New Year Mix (1..10, Standard 4)." },
+        "updatedBy": { "type": "string", "description": "UID des Admins." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server-Zeitstempel via FieldValue.serverTimestamp()." }
+      },
+      "required": ["stationName", "moderatorStyle", "autoTrafficEnabled", "trafficIntervalMinutes", "autoModerationEnabled", "newYearMaxDailyPlays", "updatedBy", "updatedAt"]
+    },
+    "RadioTrack": {
+      "title": "RadioTrack",
+      "description": "Song-Eintrag mit saisonaler Abspielregel.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Songtitel (1..100 Zeichen)." },
+        "artist": { "type": "string", "description": "Künstlername (1..80 Zeichen)." },
+        "fileName": { "type": "string", "description": "Dateiname der MP3-Datei." },
+        "audioUrl": { "type": "string", "description": "Optionale Download-URL oder Asset-Referenz." },
+        "category": { "type": "string", "enum": ["REGULAR", "CHRISTMAS", "NEW_YEAR_EXCLUSIVE"], "description": "Saisonale Kategorie." },
+        "maxDailyPlays": { "type": "integer", "description": "0 = unbegrenzt, sonst Tageslimit (z. B. 4 für New Year Mix)." },
+        "enabled": { "type": "boolean", "description": "Track aktiv im Radio-Programm." },
+        "uploadedBy": { "type": "string", "description": "UID des Admins." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Erstellzeitpunkt (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Änderungszeitpunkt (FieldValue.serverTimestamp())." }
+      },
+      "required": ["title", "artist", "fileName", "category", "maxDailyPlays", "enabled", "uploadedBy", "createdAt", "updatedAt"]
+    },
+    "PlayCounter": {
+      "title": "PlayCounter",
+      "description": "Täglicher Abspielzähler für limitierte Tracks wie New Year Mix.",
+      "type": "object",
+      "properties": {
+        "trackId": { "type": "string", "description": "Dokument-ID des Tracks." },
+        "dateKey": { "type": "string", "description": "Kalendertag yyyy-MM-dd." },
+        "playCount": { "type": "integer", "description": "Anzahl Abspielungen an diesem Tag (0..20)." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Letzte Aktualisierung (FieldValue.serverTimestamp())." }
+      },
+      "required": ["trackId", "dateKey", "playCount", "updatedAt"]
+    },
+    "LiveBroadcast": {
+      "title": "LiveBroadcast",
+      "description": "Synchronisierter Live-Broadcast-Zustand für alle Hörer.",
+      "type": "object",
+      "properties": {
+        "trackId": { "type": "string", "description": "Aktuelle Track-ID." },
+        "startedAtMs": { "type": "integer", "description": "Startzeitpunkt in Epoch-Millisekunden." },
+        "durationMs": { "type": "integer", "description": "Dauer des Tracks in Millisekunden." },
+        "sequence": { "type": "integer", "description": "Fortlaufende Sendungsnummer." },
+        "dateKey": { "type": "string", "description": "Kalendertag yyyy-MM-dd." },
+        "mode": { "type": "string", "enum": ["AUTO_SYNC", "ADMIN_OVERRIDE"], "description": "Auto-Rotation oder Live-Override durch Admin." },
+        "updatedBy": { "type": "string", "description": "UID des Admins." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server-Zeitstempel via FieldValue.serverTimestamp()." }
+      },
+      "required": ["trackId", "startedAtMs", "durationMs", "sequence", "dateKey", "mode", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/stations/{stationId}": {
+      "schema": { "$ref": "#/entities/StationConfig" },
+      "description": "Öffentliche Sender-Konfiguration (Schreibzugriff nur für KBDJCYBERPANTHER@gmail.com)."
+    },
+    "/stations/{stationId}/tracks/{trackId}": {
+      "schema": { "$ref": "#/entities/RadioTrack" },
+      "description": "Song-Katalog mit saisonalen Regeln (Schreibzugriff nur für KBDJCYBERPANTHER@gmail.com)."
+    },
+    "/stations/{stationId}/daily_plays/{playDocId}": {
+      "schema": { "$ref": "#/entities/PlayCounter" },
+      "description": "Tageszähler für limitierte Tracks (Schreibzugriff nur für KBDJCYBERPANTHER@gmail.com)."
+    },
+    "/stations/{stationId}/broadcast/{broadcastId}": {
+      "schema": { "$ref": "#/entities/LiveBroadcast" },
+      "description": "Gemeinsamer Live-Broadcast-Status für alle Hörer (Schreibzugriff nur für KBDJCYBERPANTHER@gmail.com)."
+    }
+  }
+}
