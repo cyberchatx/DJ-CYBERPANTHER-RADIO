@@ -75,6 +75,7 @@ import com.example.data.ModeratorStyle
 import com.example.data.RadioTrack
 import com.example.data.ScheduleDatePreset
 import com.example.data.TrackCategory
+import com.example.firebase.currentAppSha1Fingerprint
 import com.example.firebase.launchInteractiveGoogleSignIn
 import com.example.firebase.signOutFromGoogle
 import com.example.ui.RadioUiState
@@ -300,7 +301,33 @@ fun AdminScreen(
                                     color = CyberTextSecondary,
                                 )
                                 authError?.let { err ->
-                                    Text(text = err, style = MaterialTheme.typography.bodyMedium, color = CyberRed)
+                                    Surface(
+                                        color = CyberRedContainer.copy(alpha = 0.45f),
+                                        shape = RoundedCornerShape(10.dp),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Text(
+                                            text = err,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.padding(10.dp),
+                                        )
+                                    }
+                                }
+                                if (!state.isGoogleSignInReady) {
+                                    Text(
+                                        text = "Hinweis: default_web_client_id fehlt in google-services.json. Bitte Google-Provider in Firebase aktivieren.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = CyberAmber,
+                                    )
+                                }
+                                val appSha1 = remember(context) { currentAppSha1Fingerprint(context) }
+                                if (appSha1 != null) {
+                                    Text(
+                                        text = "App SHA-1: $appSha1",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = CyberTextSecondary,
+                                    )
                                 }
                                 Button(
                                     onClick = {
@@ -311,10 +338,10 @@ fun AdminScreen(
                                             scope = scope,
                                             onAuthSuccess = { isSigningIn = false },
                                             onAuthError = { msg -> isSigningIn = false; authError = msg },
-                                            onAuthCancelled = { isSigningIn = false },
+                                            onAuthCancelled = { msg -> isSigningIn = false; authError = msg },
                                         )
                                     },
-                                    enabled = !isSigningIn,
+                                    enabled = !isSigningIn && state.isGoogleSignInReady,
                                     colors = ButtonDefaults.buttonColors(containerColor = CyberCyan, contentColor = CyberBg),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -377,7 +404,7 @@ fun AdminScreen(
                                     )
                                 }
                                 Text(
-                                    text = "Unten verwaltest du deinen Sender bis dahin direkt im lokalen Studio.",
+                                    text = "Lösung für GitHub-APKs: Trage den Inhalt von app/google-services.json auf GitHub unter Settings → Secrets and variables → Actions als Secret GOOGLE_SERVICES_JSON (oder GOOGLE_SERVICES_JSON_BASE64) ein und starte den Build neu.",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = CyberCyan,
                                 )

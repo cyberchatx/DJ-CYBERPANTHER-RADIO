@@ -12,9 +12,13 @@ Die Workflow-Konfiguration liegt an zwei Stellen im Repository:
 1. **GitHub Pages aktivieren:** `Settings → Pages → Source: GitHub Actions`.
 2. **Optionale GitHub Secrets setzen** (`Settings → Secrets and variables → Actions → New repository secret`):
    - `TOMTOM_API_KEY`: für Live-Verkehrsnachrichten in der Schweiz.
-   - `GOOGLE_SERVICES_JSON`: Inhalt von `app/google-services.json`, falls die Datei beim GitHub-Upload nicht mit übertragen wurde (für Firebase-Sync, Admin-Login & KI-Moderator in der GitHub-APK).
-3. **Falls `.github/workflows/build-apk-pages.yml` auf GitHub noch die alte Version ist:** Öffne `ci/build-apk-pages.yml`, kopiere den Inhalt und füge ihn auf GitHub in `.github/workflows/build-apk-pages.yml` ein.
-4. **Build starten:** Im Tab **Actions** den Workflow **Build APK & Deploy Download Page** ausführen (oder neu pushen).
+   - `GOOGLE_SERVICES_JSON` (oder `GOOGLE_SERVICES_JSON_BASE64`): Inhalt von `app/google-services.json` (Projekt `dj-cyberpanther-radio`), damit Firebase-Sync, Google-Login & KI-Moderator in der GitHub-APK aktiv sind.
+3. **Firebase Console prüfen (für Login mit `KBDJCYBERPANTHER@gmail.com`):**
+   - **Authentication → Sign-in method → Google** aktivieren.
+   - **Project settings → Android-App (`com.aistudio.cyberpantherradio.vkbxqm`) → SHA-1 hinzufügen:**
+     `94:8D:59:C8:B2:59:E8:B3:A3:28:38:AD:DA:77:58:1F:CB:1F:1D:91`
+4. **Falls `.github/workflows/build-apk-pages.yml` auf GitHub noch die alte Version ist:** Öffne `ci/build-apk-pages.yml`, kopiere den Inhalt und füge ihn auf GitHub in `.github/workflows/build-apk-pages.yml` ein.
+5. **Build starten:** Im Tab **Actions** den Workflow **Build APK & Deploy Download Page** ausführen (oder neu pushen).
 
 Danach steht die gebaute APK unter **Releases (`latest`)** sowie auf deiner **GitHub-Pages-HTML-Seite** (`docs/index.html`) zum Direktdownload bereit.
 
