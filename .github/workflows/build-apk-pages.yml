@@ -54,8 +54,10 @@ jobs:
           echo "Installierte Build-Tools:"
           ls -la "$SDK_DIR/build-tools"
 
-      - name: Set up Gradle
+      - name: Set up Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "9.3.1"
 
       - name: Prepare debug signing keystore
         env:
@@ -99,30 +101,41 @@ jobs:
             echo "Neuer Debug-Keystore wurde generiert."
           fi
 
-      - name: Configure optional TomTom API key & verify project files
+      - name: Configure optional secrets & verify project files
         env:
           TOMTOM_API_KEY: ${{ secrets.TOMTOM_API_KEY }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           if [ -n "$TOMTOM_API_KEY" ]; then
             printf 'TOMTOM_API_KEY=%s\n' "$TOMTOM_API_KEY" > .env
             echo "TOMTOM_API_KEY aus GitHub Secrets in .env gesetzt."
           fi
-          if [ ! -f app/google-services.json ]; then
-            echo "HINWEIS: app/google-services.json ist im Repository nicht vorhanden (Build läuft mit WARN-Strategie weiter)."
+          if [ -n "$GOOGLE_SERVICES_JSON" ] && [ ! -f app/google-services.json ]; then
+            printf '%s\n' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            echo "app/google-services.json aus GitHub Secret GOOGLE_SERVICES_JSON erstellt."
+          elif [ ! -f app/google-services.json ]; then
+            echo "HINWEIS: app/google-services.json ist im Repository nicht vorhanden (Build läuft mit WARN-Strategie weiter; für Firebase in der APK Secret GOOGLE_SERVICES_JSON hinterlegen)."
           fi
           if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
-            echo "::error::gradle/wrapper/gradle-wrapper.jar fehlt im Repository."
-            exit 1
+            echo "HINWEIS: gradle/wrapper/gradle-wrapper.jar fehlt im Repo — der Build nutzt automatisch das vorinstallierte Gradle 9.3.1."
           fi
 
       - name: Build debug APK
         run: |
-          sed -i 's/\r$//' gradlew
-          chmod +x gradlew
-          ./gradlew :app:assembleDebug \
-            --no-daemon \
-            --stacktrace \
-            -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+          if [ -f gradle/wrapper/gradle-wrapper.jar ]; then
+            sed -i 's/\r$//' gradlew
+            chmod +x gradlew
+            ./gradlew :app:assembleDebug \
+              --no-daemon \
+              --stacktrace \
+              -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+          else
+            echo "Starte Build direkt mit gradle 9.3.1 ..."
+            gradle :app:assembleDebug \
+              --no-daemon \
+              --stacktrace \
+              -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+          fi
 
       - name: Prepare APK & build metadata
         id: meta
