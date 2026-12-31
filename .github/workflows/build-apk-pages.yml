@@ -30,14 +30,34 @@ jobs:
           java-version: "21"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
-          packages: "platform-tools platforms;android-36"
+          packages: "platform-tools"
 
-      - name: Ensure Android SDK Platform 37 & accept licenses
+      - name: Install Android SDK Platform 37.0 & Build-Tools 37.0.0
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-37" || echo "Platform 37 wird beim Gradle-Build automatisch geladen."
+          SDK_DIR="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          if ! command -v "$SDKMANAGER" >/dev/null 2>&1; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          fi
+
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+
+          if ! "$SDKMANAGER" "platforms;android-37.0" "build-tools;37.0.0"; then
+            echo "Fallback: prüfe alternativen Paketnamen platforms;android-37 ..."
+            "$SDKMANAGER" "platforms;android-37" "build-tools;36.0.0"
+          fi
+
+          # Falls ein Gradle/AGP-Aufruf den kurzen Pfadnamen android-37 erwartet
+          if [ -d "$SDK_DIR/platforms/android-37.0" ] && [ ! -e "$SDK_DIR/platforms/android-37" ]; then
+            ln -s "$SDK_DIR/platforms/android-37.0" "$SDK_DIR/platforms/android-37"
+          fi
+
+          echo "Installierte Android Platforms:"
+          ls -la "$SDK_DIR/platforms"
+          echo "Installierte Build-Tools:"
+          ls -la "$SDK_DIR/build-tools"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -46,14 +66,33 @@ jobs:
         env:
           DEBUG_KEYSTORE_SECRET: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
+          set -e
+          NEED_GENERATE=0
+
           if [ -n "$DEBUG_KEYSTORE_SECRET" ]; then
-            echo "$DEBUG_KEYSTORE_SECRET" | base64 -d > debug.keystore
-            echo "Keystore aus GitHub Secret DEBUG_KEYSTORE_BASE64 geladen."
+            if printf '%s' "$DEBUG_KEYSTORE_SECRET" | tr -d '\r\n ' | base64 -d > debug.keystore 2>/dev/null \
+               && keytool -list -keystore debug.keystore -storepass android -alias androiddebugkey >/dev/null 2>&1; then
+              echo "Keystore aus GitHub Secret DEBUG_KEYSTORE_BASE64 geladen und verifiziert."
+            else
+              echo "WARNUNG: DEBUG_KEYSTORE_BASE64 konnte nicht verifiziert werden — generiere Fallback-Keystore."
+              rm -f debug.keystore
+              NEED_GENERATE=1
+            fi
           elif [ -f debug.keystore.base64 ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
-            echo "Keystore aus debug.keystore.base64 wiederhergestellt."
+            if tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore 2>/dev/null \
+               && keytool -list -keystore debug.keystore -storepass android -alias androiddebugkey >/dev/null 2>&1; then
+              echo "Keystore aus debug.keystore.base64 wiederhergestellt und verifiziert."
+            else
+              echo "WARNUNG: debug.keystore.base64 ungültig — generiere Fallback-Keystore."
+              rm -f debug.keystore
+              NEED_GENERATE=1
+            fi
           elif [ ! -f debug.keystore ]; then
-            keytool -genkeypair -v \
+            NEED_GENERATE=1
+          fi
+
+          if [ "$NEED_GENERATE" -eq 1 ]; then
+            keytool -genkeypair -noprompt \
               -keystore debug.keystore \
               -storepass android \
               -alias androiddebugkey \
@@ -65,7 +104,7 @@ jobs:
             echo "Neuer Debug-Keystore wurde generiert."
           fi
 
-      - name: Configure optional TomTom API key
+      - name: Configure optional TomTom API key & verify project files
         env:
           TOMTOM_API_KEY: ${{ secrets.TOMTOM_API_KEY }}
         run: |
@@ -73,34 +112,58 @@ jobs:
             printf 'TOMTOM_API_KEY=%s\n' "$TOMTOM_API_KEY" > .env
             echo "TOMTOM_API_KEY aus GitHub Secrets in .env gesetzt."
           fi
+          if [ ! -f app/google-services.json ]; then
+            echo "HINWEIS: app/google-services.json ist im Repository nicht vorhanden (Build läuft mit WARN-Strategie weiter)."
+          fi
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            echo "::error::gradle/wrapper/gradle-wrapper.jar fehlt im Repository."
+            exit 1
+          fi
 
-      - name: Make gradlew executable & build debug APK
+      - name: Build debug APK
         run: |
+          sed -i 's/\r$//' gradlew
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon
+          ./gradlew :app:assembleDebug \
+            --no-daemon \
+            --stacktrace \
+            -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
 
       - name: Prepare APK & build metadata
         id: meta
         run: |
+          set -e
           mkdir -p dist
           APK_SRC="app/build/outputs/apk/debug/app-debug.apk"
           APK_OUT="dist/dj-cyberpanther-radio.apk"
+
+          if [ ! -f "$APK_SRC" ]; then
+            echo "::error::Erwartete APK nicht gefunden: $APK_SRC"
+            find app/build/outputs/apk -maxdepth 4 2>/dev/null || true
+            exit 1
+          fi
+
           cp "$APK_SRC" "$APK_OUT"
 
-          VERSION_NAME=$(grep -m1 'versionName' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/' || echo "1.0")
-          VERSION_CODE=$(grep -m1 'versionCode' app/build.gradle.kts | sed -E 's/.*=[[:space:]]*([0-9]+).*/\1/' || echo "1")
+          VERSION_NAME=$(grep -m1 -E '^[[:space:]]*versionName[[:space:]]*=' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/' || true)
+          VERSION_NAME="${VERSION_NAME:-1.0}"
+          VERSION_CODE=$(grep -m1 -E '^[[:space:]]*versionCode[[:space:]]*=' app/build.gradle.kts | sed -E 's/.*=[[:space:]]*([0-9]+).*/\1/' | tr -cd '0-9' || true)
+          VERSION_CODE="${VERSION_CODE:-1}"
+
           FILE_BYTES=$(stat -c%s "$APK_OUT")
           FILE_SIZE_MB=$(awk -v b="$FILE_BYTES" 'BEGIN { printf "%.1f", b / 1048576 }')
           SHA256=$(sha256sum "$APK_OUT" | awk '{print $1}')
           BUILT_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
           SHORT_SHA="${GITHUB_SHA::7}"
 
-          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
-          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
-          echo "file_size_mb=$FILE_SIZE_MB" >> "$GITHUB_OUTPUT"
-          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
-          echo "built_at=$BUILT_AT" >> "$GITHUB_OUTPUT"
-          echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+          {
+            echo "version_name=$VERSION_NAME"
+            echo "version_code=$VERSION_CODE"
+            echo "file_size_mb=$FILE_SIZE_MB"
+            echo "sha256=$SHA256"
+            echo "built_at=$BUILT_AT"
+            echo "short_sha=$SHORT_SHA"
+          } >> "$GITHUB_OUTPUT"
 
           printf '%s  dj-cyberpanther-radio.apk\n' "$SHA256" > dist/dj-cyberpanther-radio.apk.sha256
 
@@ -120,7 +183,7 @@ jobs:
             --arg appName "DJ CYBERPANTHER RADIO" \
             --arg packageName "com.aistudio.cyberpantherradio.vkbxqm" \
             --arg versionName "$VERSION_NAME" \
-            --arg versionCode "$VERSION_CODE" \
+            --argjson versionCode "$VERSION_CODE" \
             --arg fileName "dj-cyberpanther-radio.apk" \
             --arg fileSizeMb "$FILE_SIZE_MB" \
             --arg sha256 "$SHA256" \
@@ -134,7 +197,7 @@ jobs:
               appName: $appName,
               packageName: $packageName,
               versionName: $versionName,
-              versionCode: ($versionCode | tonumber),
+              versionCode: $versionCode,
               fileName: $fileName,
               fileSizeMb: $fileSizeMb,
               sha256: $sha256,
@@ -158,15 +221,21 @@ jobs:
       - name: Publish or update 'latest' GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          FILE_SIZE_MB: ${{ steps.meta.outputs.file_size_mb }}
+          SHORT_SHA: ${{ steps.meta.outputs.short_sha }}
+          BUILT_AT: ${{ steps.meta.outputs.built_at }}
+          SHA256: ${{ steps.meta.outputs.sha256 }}
         run: |
-          NOTES=$(cat <<EOF
+          cat <<EOF > /tmp/release-notes.md
           **DJ CYBERPANTHER RADIO** — Automatischer Android APK-Build
 
-          - **Version:** ${{ steps.meta.outputs.version_name }} (Build ${{ steps.meta.outputs.version_code }})
-          - **Größe:** ${{ steps.meta.outputs.file_size_mb }} MB
-          - **Commit:** \`${{ steps.meta.outputs.short_sha }}\`
-          - **Erstellt (UTC):** ${{ steps.meta.outputs.built_at }}
-          - **SHA-256:** \`${{ steps.meta.outputs.sha256 }}\`
+          - **Version:** ${VERSION_NAME} (Build ${VERSION_CODE})
+          - **Größe:** ${FILE_SIZE_MB} MB
+          - **Commit:** \`${SHORT_SHA}\`
+          - **Erstellt (UTC):** ${BUILT_AT}
+          - **SHA-256:** \`${SHA256}\`
 
           ### Enthaltene Funktionen
           - 100 % werbefreier 24/7-Synchronplayer (alle Hörer synchron auf demselben Song)
@@ -175,20 +244,17 @@ jobs:
           - Saison-Rotation (Weihnachten 01.–31.12., New Year mix nur am 31.12. max. 4×)
           - Firebase-Admin-Steuerung & Live-Broadcast-Override
           EOF
-          )
 
           if gh release view latest >/dev/null 2>&1; then
             gh release upload latest dist/dj-cyberpanther-radio.apk dist/dj-cyberpanther-radio.apk.sha256 --clobber
             gh release edit latest \
               --title "DJ CYBERPANTHER RADIO (Latest APK)" \
-              --notes "$NOTES" \
-              --target "$GITHUB_SHA"
+              --notes-file /tmp/release-notes.md
           else
             gh release create latest dist/dj-cyberpanther-radio.apk dist/dj-cyberpanther-radio.apk.sha256 \
               --title "DJ CYBERPANTHER RADIO (Latest APK)" \
-              --notes "$NOTES" \
-              --latest \
-              --target "$GITHUB_SHA"
+              --notes-file /tmp/release-notes.md \
+              --latest
           fi
 
       - name: Upload GitHub Pages site artifact
