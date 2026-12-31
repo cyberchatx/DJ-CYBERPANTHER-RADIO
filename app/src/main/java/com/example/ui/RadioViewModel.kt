@@ -79,7 +79,7 @@ data class RadioUiState(
     val liveBroadcast: ResolvedBroadcast? = null,
     val adminBroadcastOverride: LiveBroadcastState? = null,
     val firebaseStatusMessage: String =
-        "Firebase-SDK (Firestore, Google-Login, App Check & Gemini AI Logic) ist vollständig integriert. Sobald google-services.json im Projekt liegt (automatische Einrichtung schlug wegen fehlender Kontoberechtigung fehl), werden Cloud-Sync und Live-KI automatisch aktiv.",
+        "Firebase-SDK (Firestore, Google-Login, App Check & Gemini AI Logic) ist integriert.",
 ) {
     val currentTrack: RadioTrack?
         get() = tracks.firstOrNull { it.id == currentTrackId }
@@ -177,6 +177,13 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
                 currentUser?.email,
                 currentUser?.isEmailVerified == true,
             ),
+            firebaseStatusMessage = if (firebaseAppReady && firebaseRepo != null) {
+                "Firebase aktiv (Projekt dj-cyberpanther-radio) • Cloud-Sync, Google-Login & Gemini AI Logic verbunden."
+            } else if (firebaseAppReady) {
+                "Firebase AI Logic & App Check aktiv • Firestore-Datenbank wird konfiguriert."
+            } else {
+                "Firebase-Konfiguration fehlt im APK-Build — füge google-services.json (oder Secret GOOGLE_SERVICES_JSON) hinzu."
+            },
             trafficState = if (trafficRepository.isApiKeyConfigured()) {
                 TrafficUiState.Loading
             } else {

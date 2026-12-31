@@ -4,7 +4,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -41,6 +45,7 @@ import com.example.firebase.configureAppCheck
 import com.example.ui.RadioTab
 import com.example.ui.RadioViewModel
 import com.example.ui.screens.AdminScreen
+import com.example.ui.screens.IntroSplashScreen
 import com.example.ui.screens.ModeratorScreen
 import com.example.ui.screens.RadioScreen
 import com.example.ui.screens.TrafficScreen
@@ -59,7 +64,19 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             CyberpantherRadioTheme {
-                CyberpantherRadioApp()
+                var showIntro by rememberSaveable { mutableStateOf(true) }
+                Box(modifier = Modifier.fillMaxSize()) {
+                    if (!showIntro) {
+                        CyberpantherRadioApp()
+                    }
+                    AnimatedVisibility(
+                        visible = showIntro,
+                        enter = fadeIn(),
+                        exit = fadeOut(animationSpec = tween(durationMillis = 450)),
+                    ) {
+                        IntroSplashScreen(onFinished = { showIntro = false })
+                    }
+                }
             }
         }
     }
