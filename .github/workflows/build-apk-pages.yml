@@ -126,17 +126,24 @@ jobs:
             if jq -e '.project_info.project_id and (.client | length > 0)' app/google-services.json >/dev/null 2>&1; then
               PROJECT_ID=$(jq -r '.project_info.project_id' app/google-services.json)
               echo "OK: app/google-services.json gültig (Projekt: $PROJECT_ID)."
+              echo "### Firebase Status: Aktiv (\`$PROJECT_ID\`)" >> "$GITHUB_STEP_SUMMARY"
             else
               echo "::error::app/google-services.json ist ungültiges JSON oder unvollständig."
               exit 1
             fi
           else
             echo "::warning::app/google-services.json fehlt — Firebase/Google-Login sind in dieser GitHub-APK deaktiviert. Hinterlege den Inhalt als Secret GOOGLE_SERVICES_JSON (oder GOOGLE_SERVICES_JSON_BASE64)."
+            {
+              echo "### Firebase Status: \`app/google-services.json\` fehlt"
+              echo "Füge den Inhalt von \`app/google-services.json\` unter **Settings → Secrets and variables → Actions** als Secret \`GOOGLE_SERVICES_JSON\` hinzu (oder lade die Datei direkt in \`app/google-services.json\` hoch)."
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
 
           if [ -f debug.keystore ]; then
+            SHA1_LINE=$(keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey 2>/dev/null | grep 'SHA1:' | head -n1 || true)
             echo "Verwendeter Debug-Keystore SHA-1 (für Firebase Console → Android-App → Fingerabdruck):"
-            keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey 2>/dev/null | grep -E 'SHA1:|SHA256:' || true
+            echo "$SHA1_LINE"
+            [ -n "$SHA1_LINE" ] && echo "- Keystore **$SHA1_LINE**" >> "$GITHUB_STEP_SUMMARY"
           fi
 
           if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
